@@ -1,0 +1,494 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ scenario.title }} | WealthPlay</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- PREMIUM FINTECH THEME --- */
+        :root {
+            --primary: #F97316;       /* Brand Orange */
+            --primary-hover: #EA580C;
+            --primary-light: #FFEDD5;
+            
+            --success: #10B981;       /* Emerald Green */
+            --warning: #F59E0B;       /* Amber */
+            --danger: #EF4444;        /* Red */
+            
+            --bg-body: #F3F4F6;       /* Light Gray */
+            --bg-card: #FFFFFF;       /* White */
+            --text-main: #111827;     /* Near Black */
+            --text-muted: #6B7280;    /* Gray */
+            --border: #E5E7EB;
+            
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --radius: 16px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- 1. HEADER & PROGRESS --- */
+        .quiz-header {
+            width: 100%;
+            max-width: 1300px; /* Aligned with grid width */
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* BACK BUTTON STYLING */
+        .btn-back {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            background: white;
+            border: 1px solid var(--border);
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow);
+        }
+        .btn-back:hover {
+            color: var(--text-main);
+            border-color: var(--text-muted);
+            transform: translateX(-2px);
+        }
+
+        .quiz-meta {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .quiz-badge {
+            background: var(--primary-light); color: var(--primary);
+            padding: 6px 16px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        
+        .progress-container {
+            width: 100%;
+            max-width: 600px; /* Center the bar width */
+            margin: 0 auto;
+        }
+        .progress-track {
+            width: 100%; height: 6px; background: #E5E7EB; border-radius: 3px; overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%; background: var(--primary); border-radius: 3px; transition: width 0.6s ease;
+        }
+
+        /* --- 2. MAIN GRID --- */
+        .game-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr 320px; /* Fixed Sidebars, Flexible Center */
+            gap: 24px;
+            width: 100%;
+            max-width: 1300px;
+            height: calc(100vh - 160px); /* Adjusted for new header height */
+        }
+
+        .ui-card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- LEFT: STATUS --- */
+        .balance-widget {
+            background: linear-gradient(135deg, #F97316 0%, #FB923C 100%);
+            color: white;
+            padding: 24px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 20px -5px rgba(249, 115, 22, 0.3);
+        }
+        .balance-label { font-size: 0.75rem; text-transform: uppercase; opacity: 0.9; font-weight: 600; letter-spacing: 1px; }
+        .balance-val { font-size: 2.2rem; font-weight: 800; margin-top: 5px; letter-spacing: -1px; }
+
+        .gauge-container { text-align: center; position: relative; margin-top: auto; }
+        .gauge-bg {
+            width: 160px; height: 80px; margin: 0 auto;
+            background: #F3F4F6; border-radius: 90px 90px 0 0; position: relative; overflow: hidden;
+        }
+        .gauge-fill {
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, var(--success) 0%, #FBBF24 50%, var(--danger) 100%);
+            border-radius: 90px 90px 0 0;
+        }
+        .gauge-needle {
+            position: absolute; bottom: 0; left: 50%;
+            width: 4px; height: 70px; background: var(--text-main);
+            transform-origin: bottom center; transform: translateX(-50%) rotate(-90deg);
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 2; border-radius: 4px;
+        }
+        .gauge-pivot { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); width: 16px; height: 16px; background: var(--text-main); border-radius: 50%; z-index: 3; }
+        .gauge-labels { display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 600; color: var(--text-muted); margin-top: 10px; padding: 0 20px; }
+
+        /* --- CENTER: SCENARIO --- */
+        .scenario-header { margin-bottom: 30px; }
+        .scenario-title { font-size: 1.8rem; font-weight: 800; color: var(--text-main); margin-bottom: 10px; line-height: 1.2; }
+        .scenario-desc { font-size: 1.1rem; color: var(--text-muted); line-height: 1.6; }
+        
+        .choices-wrapper { margin-top: auto; display: grid; gap: 16px; }
+        
+        .choice-card {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .choice-card:hover { border-color: var(--primary); background: #FAFAFA; transform: translateY(-2px); }
+        
+        .type-invest { border-left: 5px solid var(--success); }
+        .type-save { border-left: 5px solid var(--primary); }
+        .type-spend { border-left: 5px solid var(--danger); }
+
+        .choice-text strong { display: block; font-size: 1rem; color: var(--text-main); }
+        .choice-text small { display: block; font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; }
+        
+        /* States */
+        .choice-card.selected { background: var(--primary-light); border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary); }
+        .choice-card.disabled { opacity: 0.5; filter: grayscale(100%); }
+        .choice-card.disabled:hover { transform: none; border-color: var(--border); }
+
+        .explore-banner {
+            background: #FFFBEB; color: #D97706; font-size: 0.85rem; font-weight: 600;
+            text-align: center; padding: 10px; border-radius: 8px; margin-top: 15px; display: none;
+        }
+
+        /* --- RIGHT: ANALYSIS --- */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+        .stat-box {
+            background: #F9FAFB; border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center;
+        }
+        .stat-label { font-size: 0.65rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
+        .stat-val { font-size: 1rem; font-weight: 800; color: var(--text-main); }
+
+        .insight-card {
+            background: var(--primary-light); border-left: 4px solid var(--primary);
+            padding: 16px; border-radius: 8px; margin-bottom: 20px; display: none; animation: fadeIn 0.4s;
+        }
+        .insight-heading { color: var(--primary); font-size: 0.75rem; font-weight: 800; text-transform: uppercase; display: block; margin-bottom: 5px; }
+        .insight-text { font-size: 0.9rem; line-height: 1.5; color: var(--text-medium); }
+
+        .score-pill {
+            text-align: center; font-weight: 700; padding: 8px; border-radius: 6px;
+            background: #F3F4F6; color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; display: none;
+        }
+
+        .history-header { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 10px; text-transform: uppercase; }
+        .history-list {
+            flex-grow: 1; overflow-y: auto; padding-right: 5px; border-top: 1px solid var(--border); padding-top: 10px;
+        }
+        .history-item { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+        .h-dot { width: 6px; height: 6px; background: #D1D5DB; border-radius: 50%; }
+
+        .btn-next {
+            width: 100%; padding: 16px; border: none; border-radius: 12px;
+            background: var(--primary); color: white; font-weight: 700; font-size: 1rem;
+            cursor: pointer; transition: background 0.2s; margin-top: auto; display: none;
+        }
+        .btn-next:hover { background: var(--primary-hover); }
+
+        @keyframes fadeIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+
+    <!-- 1. HEADER WITH BACK BUTTON -->
+    <div class="quiz-header">
+        <div class="header-top">
+            <!-- BACK BUTTON -->
+            <a href="/" class="btn-back">
+                <i data-feather="arrow-left" style="width:18px;"></i> Home
+            </a>
+
+            <!-- QUIZ META -->
+            <div class="quiz-meta">
+                <span class="quiz-badge">Quiz Mode</span>
+                <strong style="color:var(--text-muted);">Question {{ game_config.question_number }} of {{ game_config.total_questions }}</strong>
+            </div>
+            
+            <!-- Placeholder for layout balance -->
+            <div style="width:80px;"></div> 
+        </div>
+
+        <!-- Progress Bar Centered -->
+        <div class="progress-container">
+            <div class="progress-track">
+                <div class="progress-fill" style="width: calc(({{ game_config.question_number }} / {{ game_config.total_questions }}) * 100%);"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-layout">
+        
+        <!-- 1. LEFT COLUMN (Status) -->
+        <div class="ui-card">
+            <div class="balance-widget">
+                <div class="balance-label">Current Balance</div>
+                <div class="balance-val" id="balance-el">₹0</div>
+            </div>
+            
+            <div class="gauge-container">
+                <div style="font-size:0.8rem; font-weight:700; color:var(--text-medium); margin-bottom:15px;">Risk Analysis</div>
+                
+                <!-- Visuals Wrapper -->
+                <div class="gauge-visuals">
+                    <div class="gauge-bg">
+                        <div class="gauge-fill"></div>
+                    </div>
+                    <div class="gauge-pivot"></div>
+                    <div class="gauge-needle" id="risk-needle"></div>
+                </div>
+
+                <div class="gauge-labels">
+                    <span>Safe</span>
+                    <span>Risky</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. CENTER COLUMN (Gameplay) -->
+        <div class="ui-card">
+            <div class="scenario-header">
+                <div class="scenario-title">{{ scenario.title }}</div>
+                <div class="scenario-text">{{ scenario.description }}</div>
+            </div>
+            
+            <div class="choices-wrapper" id="choices-container">
+                <!-- JS Injects Buttons -->
+            </div>
+            
+            <div id="explore-banner" class="explore-banner">
+                <i data-feather="eye" style="width:14px; vertical-align:middle;"></i> Explore Mode: Click other options to see "What If"
+            </div>
+        </div>
+
+        <!-- 3. RIGHT COLUMN (Analysis) -->
+        <div class="ui-card">
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">1 YR VALUE</div>
+                    <div class="stat-val" id="proj-val">₹0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">STABILITY</div>
+                    <div class="stat-val" id="stab-val">High</div>
+                </div>
+            </div>
+
+            <div class="insight-card" id="insight-box">
+                <span class="insight-heading"><i data-feather="zap" style="width:14px;"></i> Why This Matters</span>
+                <span class="insight-text" id="insight-text"></span>
+            </div>
+            
+            <div class="score-pill" id="score-display"></div>
+
+            <div class="history-header">Decision History</div>
+            <div class="history-list" id="history-list">
+                <div style="text-align:center; color:#9CA3AF; font-size:0.8rem; margin-top:20px;">Make a choice...</div>
+            </div>
+
+            <button class="btn-next" id="btn-next" onclick="nextQuestion()">
+                Next Question <i data-feather="arrow-right" style="width:16px; margin-left:5px; vertical-align:middle;"></i>
+            </button>
+        </div>
+
+    </div>
+
+    {{ game_config|json_script:"game-data" }}
+
+    <script>
+        const state = {
+            balance: 0,
+            startBalance: 0,
+            runId: null,
+            answered: false
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            feather.replace();
+            const data = JSON.parse(document.getElementById('game-data').textContent);
+            
+            state.startBalance = Number(data.start_balance || 0);
+            state.balance = state.startBalance;
+            state.runId = data.run_id;
+
+            updateDisplay('balance-el', state.balance);
+            renderChoices(data.choices);
+        });
+
+        function updateDisplay(id, val) {
+            const el = document.getElementById(id);
+            // Animate number
+            const start = parseInt(el.innerText.replace(/[^0-9]/g, '')) || 0;
+            const end = Math.floor(val);
+            
+            // Simple count up animation
+            let startTime = null;
+            const duration = 500;
+            
+            const step = (timestamp) => {
+                if (!startTime) startTime = timestamp;
+                const progress = Math.min((timestamp - startTime) / duration, 1);
+                const currentVal = Math.floor(start + (end - start) * progress);
+                el.innerText = "₹" + currentVal.toLocaleString('en-IN');
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        function renderChoices(choices) {
+            const container = document.getElementById('choices-container');
+            container.innerHTML = "";
+            choices.forEach(choice => {
+                const btn = document.createElement('div');
+                btn.className = `choice-card type-${choice.type.toLowerCase()}`;
+                btn.id = `btn-${choice.id}`;
+                
+                let icon = 'circle';
+                if(choice.type === 'INVEST') icon = 'trending-up';
+                if(choice.type === 'SAVE') icon = 'shield';
+                if(choice.type === 'SPEND') icon = 'shopping-bag';
+
+                btn.innerHTML = `
+                    <div class="choice-text">
+                        <strong>${choice.text}</strong>
+                        <small>${choice.content.mentor}</small>
+                    </div>
+                    <div class="choice-icon"><i data-feather="${icon}"></i></div>
+                `;
+                btn.onclick = () => handleChoice(choice, btn);
+                container.appendChild(btn);
+            });
+            feather.replace();
+        }
+
+        function handleChoice(choice, btn) {
+            // 1. UPDATE VISUALS (Always happens, even in Explore Mode)
+            
+            // Balance Logic: Reset to start, then add impact
+            const newBalance = state.startBalance + choice.impact.balance;
+            updateDisplay('balance-el', newBalance);
+
+            // 1 Yr Growth Logic: Future Value = P * (1+r)
+            // IMPORTANT: We update the 1 YR VALUE box here
+            const growthRate = choice.impact.growth_rate || 0.0;
+            const futureVal = newBalance * (1 + growthRate);
+            updateDisplay('proj-val', futureVal);
+
+            // Stability Logic
+            // IMPORTANT: We update the STABILITY box here
+            const risk = choice.impact.risk || 0;
+            const stabEl = document.getElementById('stab-val');
+            if(risk > 60) { stabEl.innerText = "Low"; stabEl.style.color = "var(--danger)"; }
+            else if(risk > 20) { stabEl.innerText = "Medium"; stabEl.style.color = "var(--warning)"; }
+            else { stabEl.innerText = "High"; stabEl.style.color = "var(--success)"; }
+
+            // Risk Meter Logic
+            const deg = (risk * 1.8) - 90; 
+            document.getElementById('risk-needle').style.transform = `translateX(-50%) rotate(${deg}deg)`;
+
+            // Insight Box
+            const box = document.getElementById('insight-box');
+            document.getElementById('insight-text').innerText = choice.content.why_matters;
+            box.style.display = "block";
+            box.style.animation = 'none'; box.offsetHeight; box.style.animation = null; // Restart anim
+
+            // 2. GAME STATE LOGIC
+            if (!state.answered) {
+                // First Click: Lock Score
+                state.answered = true;
+                
+                // UI Updates
+                btn.classList.add('selected');
+                document.querySelectorAll('.choice-card').forEach(c => {
+                    if(c !== btn) c.classList.add('disabled');
+                });
+                
+                document.getElementById('btn-next').style.display = 'block';
+                document.getElementById('explore-banner').style.display = 'block';
+
+                // Show Score
+                const scoreEl = document.getElementById('score-display');
+                scoreEl.style.display = 'block';
+                scoreEl.innerHTML = `You earned <span style="color:var(--primary)">+${choice.score} Points</span>`;
+
+                // Add to History
+                addToHistory(choice.text);
+
+                // Send to Server
+                submitScore(choice.score);
+            } else {
+                // Explore Click
+                const scoreEl = document.getElementById('score-display');
+                scoreEl.innerHTML = `Hypothetical Score: ${choice.score} (Not Counted)`;
+                scoreEl.style.color = "var(--text-muted)";
+            }
+        }
+
+        function addToHistory(text) {
+            const list = document.getElementById('history-list');
+            if(list.innerHTML.includes("Make a choice")) list.innerHTML = "";
+            const item = document.createElement('div');
+            item.className = 'history-item';
+            item.innerHTML = `<div class="h-dot"></div> You chose: ${text}`;
+            list.prepend(item);
+        }
+
+        function submitScore(score) {
+            fetch('/scenario/api/submit-answer/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ run_id: state.runId, score: score })
+            });
+        }
+
+        function nextQuestion() {
+            window.location.href = `/scenario/quiz/${state.runId}/next/`;
+        }
+    </script>
+</body>
+</html>
